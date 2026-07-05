@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>मिशन 3: एआई आर्किटेक्ट</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Hind:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg-deep:#0a1a28;
+  --bg-panel:#0f2540;
+  --bg-panel-light:#173257;
+  --line:#3e7cb1;
+  --line-dim:#22496f;
+  --amber:#f2a93b;
+  --amber-dim:#c9862a;
+  --green:#6fcf97;
+  --red:#e88b8b;
+  --text:#e8eef3;
+  --muted:#84a6c2;
+  --mono:'IBM Plex Mono', monospace;
+  --display:'Space Grotesk', sans-serif;
+  --body:'Hind', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    linear-gradient(var(--bg-deep), var(--bg-deep)),
+    repeating-linear-gradient(0deg, rgba(62,124,177,0.07) 0px, rgba(62,124,177,0.07) 1px, transparent 1px, transparent 32px),
+    repeating-linear-gradient(90deg, rgba(62,124,177,0.07) 0px, rgba(62,124,177,0.07) 1px, transparent 1px, transparent 32px);
+  color:var(--text);
+  font-family:var(--body);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+
+.app{max-width:920px;margin:0 auto;padding:20px 20px 70px;}
+
+/* ---------- Top rail ---------- */
+.rail{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg, rgba(10,26,40,0.97), rgba(10,26,40,0.9));
+  border-bottom:1px solid var(--line-dim);
+  padding:12px 0 14px;
+  margin-bottom:26px;
+}
+.rail-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px;margin-bottom:10px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .mark{
+  width:30px;height:30px;border:1.5px solid var(--amber);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);color:var(--amber);font-size:12px;font-weight:600;
+  transform:rotate(45deg);
+}
+.brand .mark span{transform:rotate(-45deg);}
+.brand-text{font-family:var(--mono);font-size:11px;letter-spacing:0.06em;color:var(--muted);}
+.brand-text b{color:var(--text);}
+.xp-pill{
+  font-family:var(--mono);font-size:12px;color:var(--amber);
+  border:1px solid var(--amber-dim);border-radius:20px;padding:5px 14px;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.xp-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+
+.progress-track{display:flex;gap:4px;padding:0 2px;}
+.progress-seg{
+  flex:1;height:5px;border-radius:3px;background:var(--line-dim);
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.progress-seg.done{background:var(--green);}
+.progress-seg.active{background:var(--amber);}
+.progress-seg.locked{cursor:not-allowed;}
+
+/* ---------- Screens ---------- */
+.screen{display:none;animation:fadeIn 0.5s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.eyebrow{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:0.1em;
+  color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:'';width:16px;height:1px;background:var(--line);display:inline-block;}
+h1.title{
+  font-family:var(--display);font-size:clamp(24px,4.5vw,36px);font-weight:700;
+  margin:0 0 14px;line-height:1.25;color:var(--text);
+}
+h2.sub{font-family:var(--display);font-size:20px;font-weight:600;margin:0 0 10px;color:var(--text);}
+p.lead{font-size:16px;line-height:1.75;color:#c8d8e6;max-width:640px;}
+
+.panel{
+  background:var(--bg-panel);
+  border:1px solid var(--line-dim);
+  border-radius:6px;
+  padding:22px 24px;
+  position:relative;
+  margin-bottom:18px;
+}
+.panel::before{
+  content:'';position:absolute;top:8px;left:8px;width:10px;height:10px;
+  border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);opacity:0.6;
+}
+.panel::after{
+  content:'';position:absolute;bottom:8px;right:8px;width:10px;height:10px;
+  border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);opacity:0.6;
+}
+
+.btn{
+  font-family:var(--body);font-size:14px;font-weight:600;
+  background:transparent;border:1.5px solid var(--amber);color:var(--amber);
+  padding:11px 22px;border-radius:4px;cursor:pointer;transition:all 0.15s ease;
+}
+.btn:hover:not(:disabled){background:var(--amber);color:var(--bg-deep);}
+.btn:disabled{opacity:0.35;cursor:not-allowed;border-color:var(--muted);color:var(--muted);}
+.btn.ghost{border-color:var(--line);color:var(--muted);}
+.btn.ghost:hover:not(:disabled){background:var(--line);color:var(--text);}
+.btn.solid{background:var(--amber);color:var(--bg-deep);}
+.btn.solid:hover{background:var(--amber-dim);}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap;}
+.hint{font-family:var(--mono);font-size:11.5px;color:var(--muted);}
+
+/* ---------- Workbench (signature element) ---------- */
+.workbench{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 24px;
+}
+.bench-slot{
+  aspect-ratio:1;border:1.5px dashed var(--line-dim);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  font-family:var(--body);font-size:10.5px;color:var(--muted);text-align:center;padding:4px;
+  transition:all 0.4s ease;
+}
+.bench-slot.built{
+  border-style:solid;border-color:var(--amber);background:rgba(242,169,59,0.08);color:var(--amber);
+}
+.bench-slot .icon{font-size:18px;}
+
+/* ---------- Timeline (Activity 1a) ---------- */
+.timeline{display:flex;flex-direction:column;gap:10px;}
+.tl-stage{
+  border:1px solid var(--line-dim);border-radius:5px;background:var(--bg-panel);
+  cursor:pointer;overflow:hidden;
+}
+.tl-head{
+  display:flex;align-items:center;gap:14px;padding:15px 18px;
+}
+.tl-head .idx{font-family:var(--mono);color:var(--amber);font-size:12px;min-width:20px;}
+.tl-head .name{font-family:var(--display);font-weight:600;font-size:15.5px;flex:1;}
+.tl-head .chev{color:var(--muted);transition:transform 0.2s ease;font-size:12px;}
+.tl-stage.open .chev{transform:rotate(90deg);}
+.tl-stage.seen .idx{color:var(--green);}
+.tl-body{max-height:0;overflow:hidden;transition:max-height 0.3s ease;}
+.tl-stage.open .tl-body{max-height:220px;}
+.tl-body-inner{padding:0 18px 18px 52px;font-size:14.5px;line-height:1.7;color:#c8d8e6;}
+
+/* ---------- Dialog cards (Activity 1b) ---------- */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
+.card{
+  border:1px solid var(--line-dim);border-radius:6px;background:var(--bg-panel);
+  min-height:180px;padding:18px;display:flex;flex-direction:column;gap:12px;
+  position:relative;
+}
+.card.viewed{border-color:var(--green);}
+.card .scenario{font-family:var(--display);font-weight:600;font-size:16px;flex:1;}
+.card .choices{display:flex;gap:8px;}
+.card .choices button{
+  flex:1;font-family:var(--body);font-size:12px;font-weight:600;padding:8px 6px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:4px;cursor:pointer;
+}
+.card .choices button:hover{border-color:var(--amber);color:var(--amber);}
+.card .reveal{
+  display:none;font-size:13.5px;line-height:1.6;padding:10px 12px;border-radius:4px;
+  font-family:var(--body);
+}
+.card .reveal.show{display:block;animation:fadeIn 0.3s ease;}
+.card .reveal.correct{background:rgba(111,207,151,0.12);color:var(--green);border:1px solid rgba(111,207,151,0.4);}
+.card .reveal.incorrect{background:rgba(232,139,139,0.1);color:var(--red);border:1px solid rgba(232,139,139,0.35);}
+
+/* ---------- Quiz ---------- */
+.q-block{margin-bottom:22px;}
+.q-text{font-family:var(--display);font-size:15.5px;font-weight:600;margin-bottom:10px;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{
+  border:1px solid var(--line-dim);border-radius:5px;padding:11px 14px;cursor:pointer;
+  font-size:14.5px;transition:all 0.15s ease;background:var(--bg-panel);
+}
+.q-opt:hover{border-color:var(--line);}
+.q-opt.selected{border-color:var(--amber);background:rgba(242,169,59,0.08);}
+.q-opt.correct{border-color:var(--green);background:rgba(111,207,151,0.12);color:var(--green);}
+.q-opt.incorrect{border-color:var(--red);background:rgba(232,139,139,0.1);color:var(--red);}
+.q-opt.disabled{cursor:default;}
+.score-banner{
+  font-family:var(--mono);font-size:13px;padding:12px 16px;border-radius:5px;margin-top:14px;
+  border:1px solid var(--line-dim);
+}
+.score-banner.pass{border-color:var(--green);color:var(--green);}
+.score-banner.fail{border-color:var(--red);color:var(--red);}
+
+/* ---------- Branching scenario ---------- */
+.client-card{
+  border:1px solid var(--line-dim);border-radius:6px;background:var(--bg-panel);
+  padding:18px 20px;margin-bottom:14px;
+}
+.client-card .role{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:0.06em;margin-bottom:6px;}
+.client-card .need{font-family:var(--display);font-weight:600;font-size:16px;margin-bottom:12px;}
+.client-choices{display:flex;gap:10px;flex-wrap:wrap;}
+.client-choices button{
+  font-family:var(--body);font-size:13px;font-weight:600;padding:9px 16px;border-radius:4px;
+  border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;
+}
+.client-choices button:hover:not(:disabled){border-color:var(--amber);color:var(--amber);}
+.client-choices button:disabled{opacity:0.4;cursor:default;}
+.client-feedback{margin-top:12px;font-size:14px;line-height:1.6;padding:10px 12px;border-radius:4px;display:none;}
+.client-feedback.show{display:block;}
+.client-feedback.correct{background:rgba(111,207,151,0.1);color:var(--green);border:1px solid rgba(111,207,151,0.35);}
+.client-feedback.incorrect{background:rgba(232,139,139,0.08);color:var(--red);border:1px solid rgba(232,139,139,0.3);}
+.scorecard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px;}
+.scorecard .cell{border:1px solid var(--line-dim);border-radius:5px;padding:14px;text-align:center;}
+.scorecard .cell .val{font-family:var(--display);font-size:22px;font-weight:700;color:var(--amber);}
+.scorecard .cell .lbl{font-family:var(--mono);font-size:9.5px;color:var(--muted);margin-top:4px;}
+
+/* ---------- Agent builder ---------- */
+.step-tag{font-family:var(--mono);font-size:10.5px;color:var(--amber);letter-spacing:0.08em;margin-bottom:6px;}
+.chip-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.chip{
+  font-family:var(--body);font-size:14px;font-weight:600;padding:10px 18px;border:1.5px solid var(--line);border-radius:5px;
+  cursor:pointer;background:var(--bg-panel);color:var(--text);
+}
+.chip.picked{border-color:var(--amber);color:var(--amber);opacity:0.5;}
+.slot-row{display:flex;gap:10px;margin-bottom:6px;}
+.slot{
+  flex:1;min-height:52px;border:1.5px dashed var(--line-dim);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--body);font-size:13.5px;color:var(--muted);
+  cursor:pointer;
+}
+.slot.filled{border-style:solid;border-color:var(--amber);color:var(--amber);background:rgba(242,169,59,0.06);}
+
+.rules-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:14px;}
+.rules-table th,.rules-table td{border:1px solid var(--line-dim);padding:8px 12px;text-align:left;}
+.rules-table th{font-family:var(--mono);font-size:10px;color:var(--muted);}
+
+.chat-window{
+  border:1px solid var(--line-dim);border-radius:6px;background:#081422;padding:14px;
+  min-height:70px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;
+}
+.msg{max-width:78%;padding:9px 13px;border-radius:6px;font-size:14px;line-height:1.5;}
+.msg.user{align-self:flex-end;background:var(--bg-panel-light);}
+.msg.bot{align-self:flex-start;background:rgba(62,124,177,0.15);border:1px solid var(--line-dim);}
+.msg.bot.smart{border-color:var(--green);background:rgba(111,207,151,0.1);}
+.msg.bot.confused{border-color:var(--red);background:rgba(232,139,139,0.08);}
+.say-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.say-row button{
+  font-family:var(--body);font-size:13px;font-weight:600;padding:8px 14px;border:1px solid var(--line);background:transparent;
+  color:var(--text);border-radius:4px;cursor:pointer;
+}
+.say-row button:hover{border-color:var(--amber);color:var(--amber);}
+.say-row button.unexpected{border-color:var(--red);color:var(--red);}
+
+textarea.reflect{
+  width:100%;background:#081422;border:1px solid var(--line-dim);border-radius:5px;color:var(--text);
+  padding:12px 14px;font-family:var(--body);font-size:14.5px;min-height:70px;resize:vertical;
+}
+textarea.reflect:focus{outline:none;border-color:var(--amber);}
+
+/* ---------- Accordion ---------- */
+.acc-item{border:1px solid var(--line-dim);border-radius:5px;margin-bottom:10px;background:var(--bg-panel);overflow:hidden;}
+.acc-head{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.acc-head .name{font-family:var(--display);font-weight:600;font-size:15px;}
+.acc-head .chev{color:var(--muted);transition:transform 0.2s ease;}
+.acc-item.open .chev{transform:rotate(45deg);}
+.acc-body{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.acc-item.open .acc-body{max-height:340px;}
+.acc-body-inner{padding:0 18px 16px;font-size:14px;line-height:1.7;color:#c8d8e6;}
+.acc-body-inner ul{margin:8px 0;padding-left:20px;}
+
+.classify-table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px;}
+.classify-table th,.classify-table td{border:1px solid var(--line-dim);padding:9px 10px;}
+.classify-table th{font-family:var(--mono);font-size:10px;color:var(--muted);}
+.classify-table td.system-name{font-family:var(--display);font-weight:600;}
+.cbtn{
+  font-family:var(--body);font-size:12px;font-weight:600;padding:6px 10px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);border-radius:4px;cursor:pointer;margin-right:4px;margin-bottom:4px;
+}
+.cbtn.chosen{border-color:var(--amber);color:var(--amber);}
+.cbtn.right{border-color:var(--green);color:var(--green);}
+.cbtn.wrong{border-color:var(--red);color:var(--red);}
+
+/* ---------- Badge screen ---------- */
+.badge-stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 10px;}
+.seal{
+  width:150px;height:150px;border-radius:50%;border:3px solid var(--amber);
+  display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:24px;
+  animation:stampIn 0.6s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes stampIn{0%{transform:scale(2) rotate(-14deg);opacity:0;}100%{transform:scale(1) rotate(-8deg);opacity:1;}}
+.seal-inner{
+  width:120px;height:120px;border-radius:50%;border:1.5px dashed var(--amber);
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+}
+.badge-name{font-family:var(--display);font-size:23px;font-weight:700;margin-bottom:6px;}
+.badge-sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:0.05em;margin-bottom:24px;}
+.xp-breakdown{display:flex;flex-direction:column;gap:8px;width:100%;max-width:360px;margin-bottom:26px;}
+.xp-line{display:flex;justify-content:space-between;font-family:var(--body);font-size:14px;border-bottom:1px dashed var(--line-dim);padding-bottom:6px;}
+.xp-line.total{color:var(--amber);font-weight:700;border-bottom:none;padding-top:4px;}
+.unlock-note{
+  border:1px solid var(--line-dim);border-radius:5px;padding:14px 18px;font-size:14px;line-height:1.6;color:var(--muted);
+  max-width:460px;
+}
+
+@media (max-width:520px){
+  .workbench{grid-template-columns:repeat(5,1fr);}
+  .scorecard{grid-template-columns:1fr;}
+  .bench-slot .icon{font-size:14px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="rail">
+    <div class="rail-top">
+      <div class="brand">
+        <div class="mark"><span>AI</span></div>
+        <div class="brand-text">मिशन 3 &middot; <b>एआई आर्किटेक्ट</b></div>
+      </div>
+      <div class="xp-pill"><span class="dot"></span><span id="xpDisplay">0</span> XP</div>
+    </div>
+    <div class="progress-track" id="progressTrack"></div>
+  </div>
+
+  <!-- SCREEN 0: MISSION BRIEF -->
+  <section class="screen" id="screen-0">
+    <div class="eyebrow">स्क्रीन 1 &middot; मिशन ब्रीफ</div>
+    <h1 class="title">एआई इनोवेशन काउंसिल को एक आर्किटेक्ट की जरूरत है।</h1>
+    <div class="panel">
+      <p class="lead">
+        एआई इनोवेशन लैब में आपका स्वागत है। पाँच क्लाइंट आपके वर्कबेंच पर इंतज़ार कर रहे हैं, हर एक की
+        समस्या अलग है। कुछ को तय, अनुमानित नियम चाहिए। कुछ को अनुभव से सीखने वाले सिस्टम चाहिए। कुछ को दोनों चाहिए।
+      </p>
+      <p class="lead">
+        आपका मिशन: समझें कि <b style="color:var(--text)">नियम-आधारित एआई (Rule-Based AI)</b> और
+        <b style="color:var(--text)">लर्निंग-आधारित एआई (Learning AI)</b> में क्या फर्क है, जानें कि
+        <b style="color:var(--text)">एआई एजेंट</b> कैसे निरीक्षण करता है, निर्णय लेता है और कार्य करता है,
+        फिर हर काम के लिए सही सिस्टम डिज़ाइन करें।
+      </p>
+      <div class="workbench" id="benchIntro">
+        <div class="bench-slot"><span class="icon">&#9634;</span>एफएक्यू बॉट</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>सिफारिश इंजन</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>पिन जांच</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>अध्ययन सहायक</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>एयरपोर्ट कियोस्क</div>
+      </div>
+      <p class="hint">जैसे-जैसे आप आगे के निर्माण पूरे करेंगे, हर वर्कबेंच स्लॉट रोशन होता जाएगा।</p>
+    </div>
+    <div class="nav-row">
+      <span class="hint">अनुमानित समय: 8&ndash;10 मिनट</span>
+      <button class="btn solid" onclick="goTo(1)">मिशन शुरू करें &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: TIMELINE -->
+  <section class="screen" id="screen-1">
+    <div class="eyebrow">स्क्रीन 2 &middot; गतिविधि 1</div>
+    <h1 class="title">एआई का विकास</h1>
+    <p class="lead" style="margin-bottom:18px;">यह जानने के लिए हर चरण पर क्लिक करें कि एआई का निर्णय लेने का तरीका कैसे बदला है। आगे बढ़ने के लिए चारों चरण खोलें।</p>
+    <div class="timeline" id="timeline"></div>
+    <div class="nav-row">
+      <span class="hint" id="tlHint">0 / 4 चरण देखे गए</span>
+      <button class="btn solid" id="tlContinue" disabled onclick="goTo(2)">जारी रखें &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: DIALOG CARDS -->
+  <section class="screen" id="screen-2">
+    <div class="eyebrow">स्क्रीन 3 &middot; गतिविधि 1</div>
+    <h1 class="title">नियम बनाम लर्निंग कार्ड्स</h1>
+    <p class="lead" style="margin-bottom:18px;">हर स्थिति के लिए अंदाज़ा लगाएं कि वह नियम-आधारित एआई पर चलती है या लर्निंग एआई पर, फिर कार्ड पलटकर जांचें।</p>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="nav-row">
+      <span class="hint" id="cardHint">0 / 6 कार्ड देखे गए</span>
+      <button class="btn solid" id="cardContinue" disabled onclick="goTo(3)">जारी रखें &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: KNOWLEDGE CHECK -->
+  <section class="screen" id="screen-3">
+    <div class="eyebrow">स्क्रीन 4 &middot; ज्ञान जांच</div>
+    <h1 class="title">त्वरित जांच</h1>
+    <p class="lead" style="margin-bottom:18px;">आगे बढ़ने के लिए 80% या उससे अधिक अंक लाएं। आप दोबारा प्रयास कर सकते हैं।</p>
+    <div id="quizWrap"></div>
+    <div class="nav-row">
+      <button class="btn ghost" id="quizRetry" style="display:none" onclick="resetQuiz()">क्विज़ फिर से लें</button>
+      <span></span>
+      <button class="btn solid" id="quizContinue" disabled onclick="goTo(4)">जारी रखें &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: BRANCHING SCENARIO -->
+  <section class="screen" id="screen-4">
+    <div class="eyebrow">स्क्रीन 5 &middot; गतिविधि 2</div>
+    <h1 class="title">एआई डिज़ाइन स्टूडियो</h1>
+    <p class="lead" style="margin-bottom:6px;">आप एक एआई कंपनी से जुड़ गए हैं। पाँच क्लाइंट को आपकी सलाह चाहिए &mdash; हर एक के लिए सही तरीका चुनें।</p>
+    <div id="clientsWrap"></div>
+    <div class="scorecard" id="scorecard" style="display:none;"></div>
+    <div class="nav-row">
+      <span class="hint" id="clientHint">0 / 5 निर्णय लिए गए</span>
+      <button class="btn solid" id="clientContinue" disabled onclick="goTo(5)">जारी रखें &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: AGENT BUILDER -->
+  <section class="screen" id="screen-5">
+    <div class="eyebrow">स्क्रीन 6 &middot; गतिविधि 3</div>
+    <h1 class="title">अपना पहला एआई एजेंट बनाएं</h1>
+    <p class="lead" style="margin-bottom:18px;">आप एक एआई रिसेप्शनिस्ट डिज़ाइन कर रहे हैं। हर चरण को पूरा करें।</p>
+
+    <div class="panel">
+      <div class="step-tag">चरण 1 &middot; वर्कफ़्लो को क्रम में लगाएं</div>
+      <p class="hint" style="margin-bottom:12px;">एक चिप पर क्लिक करें, फिर उसे रखने के लिए किसी स्लॉट पर क्लिक करें।</p>
+      <div class="chip-row" id="agentChips"></div>
+      <div class="slot-row" id="agentSlots"></div>
+      <p class="hint" id="agentOrderMsg" style="margin-top:8px;"></p>
+    </div>
+
+    <div class="panel" id="step2Panel" style="display:none;">
+      <div class="step-tag">चरण 2 &middot; नियम-आधारित लॉजिक</div>
+      <table class="rules-table">
+        <tr><th>शर्त</th><th>प्रतिक्रिया</th></tr>
+        <tr><td>नमस्ते</td><td>स्वागत है!</td></tr>
+        <tr><td>अलविदा</td><td>अलविदा!</td></tr>
+        <tr><td>होमवर्क</td><td>अपने शिक्षक से पूछें।</td></tr>
+      </table>
+      <div class="chat-window" id="chatWindow1"></div>
+      <div class="say-row">
+        <button onclick="sayTo('नमस्ते','स्वागत है!')">कहें: नमस्ते</button>
+        <button onclick="sayTo('अलविदा','अलविदा!')">कहें: अलविदा</button>
+        <button onclick="sayTo('होमवर्क','अपने शिक्षक से पूछें।')">कहें: होमवर्क</button>
+      </div>
+      <button class="btn ghost" id="toStep3Btn" onclick="showStep3()" disabled>एक अप्रत्याशित संदेश आज़माएं &rarr;</button>
+    </div>
+
+    <div class="panel" id="step3Panel" style="display:none;">
+      <div class="step-tag">चरण 3 &middot; अप्रत्याशित स्थिति</div>
+      <div class="say-row">
+        <button class="unexpected" onclick="sayUnexpected()">कहें: "मुझे चिंता है क्योंकि मैं अपनी परीक्षा में फेल हो गया।"</button>
+      </div>
+      <div id="step3Quiz" style="display:none;">
+        <div class="q-block">
+          <div class="q-text">ऐसा क्यों हुआ?</div>
+          <div class="q-options" id="step3Options"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="step4Panel" style="display:none;">
+      <div class="step-tag">चरण 4 &middot; लर्निंग एआई में अपग्रेड करें</div>
+      <p class="hint" style="margin-bottom:12px;">निश्चित नियम &rarr; उदाहरणों से सीखना</p>
+      <button class="btn solid" id="upgradeBtn" onclick="upgradeAgent()">रिसेप्शनिस्ट को अपग्रेड करें</button>
+      <div class="chat-window" id="chatWindow2" style="display:none;margin-top:14px;"></div>
+      <div id="agentReflectWrap" style="display:none;margin-top:14px;">
+        <div class="q-text" style="font-size:14.5px;">दूसरे एआई को बेहतर किस बात ने बनाया?</div>
+        <textarea class="reflect" id="agentReflect" placeholder="अपने विचार लिखें..."></textarea>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <span></span>
+      <button class="btn solid" id="agentContinue" disabled onclick="goTo(6)">जारी रखें &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: REFLECTION / ACCORDION -->
+  <section class="screen" id="screen-6">
+    <div class="eyebrow">स्क्रीन 7 &middot; गतिविधि 4</div>
+    <h1 class="title">एआई निर्णय गाइड</h1>
+    <p class="lead" style="margin-bottom:18px;">सारांश पढ़ें, फिर चिंतन करें और वर्गीकरण करें।</p>
+    <div id="accordionWrap"></div>
+
+    <h2 class="sub" style="margin-top:26px;">चिंतन</h2>
+    <div class="panel">
+      <div class="q-text" style="font-size:14.5px;">आप रोज़मर्रा में नियम-आधारित एआई कहाँ देखते हैं?</div>
+      <textarea class="reflect" id="refl1" placeholder="आपका उत्तर..."></textarea>
+    </div>
+    <div class="panel">
+      <div class="q-text" style="font-size:14.5px;">आप सबसे ज़्यादा किस लर्निंग एआई टूल का उपयोग करते हैं?</div>
+      <textarea class="reflect" id="refl2" placeholder="आपका उत्तर..."></textarea>
+    </div>
+    <div class="panel">
+      <div class="q-text" style="font-size:14.5px;">क्या आप एआई को हर फैसला लेने का भरोसा देंगे? क्यों?</div>
+      <textarea class="reflect" id="refl3" placeholder="आपका उत्तर..."></textarea>
+    </div>
+
+    <h2 class="sub" style="margin-top:26px;">अंतिम चुनौती &middot; हर सिस्टम को वर्गीकृत करें</h2>
+    <div class="panel">
+      <table class="classify-table" id="classifyTable"></table>
+      <p class="hint" id="classifyHint" style="margin-top:12px;">0 / 8 वर्गीकृत</p>
+    </div>
+
+    <div class="nav-row">
+      <span></span>
+      <button class="btn solid" id="reflectContinue" disabled onclick="goTo(7)">सबमिट करें और जारी रखें &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: BADGE -->
+  <section class="screen" id="screen-7">
+    <div class="eyebrow">स्क्रीन 8 &middot; मिशन पूर्ण</div>
+    <div class="badge-stage">
+      <div class="seal"><div class="seal-inner">&#127959;&#65039;</div></div>
+      <div class="badge-name">एआई आर्किटेक्ट बैज</div>
+      <div class="badge-sub">मिशन 3 पूर्ण</div>
+      <div class="xp-breakdown" id="xpBreakdown"></div>
+      <div class="unlock-note">
+        आपका वर्कबेंच पूरी तरह बन चुका है। मिशन 4 अपने आप अनलॉक हो जाता है &mdash; अगली बार आप सीखेंगे
+        <b style="color:var(--text)">मशीनें वास्तव में कैसे सीखती हैं</b>: सुपरवाइज़्ड, अनसुपरवाइज़्ड
+        और रीइन्फोर्समेंट लर्निंग।
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= STATE ================= */
+const state = {
+  screen: 0,
+  maxUnlocked: 0,
+  xp: 0,
+  bonusKnowledge: false,
+  bonusDesign: false,
+  completionAwarded: false,
+  timelineOpened: new Set(),
+  cardsViewed: new Set(),
+  quizAnswers: {},
+  quizSubmitted: false,
+  clientAnswers: {},
+  agentOrder: [],
+  agentPicked: null,
+  step2Said: new Set(),
+  classify: {}
+};
+const SCREEN_COUNT = 8;
+
+function addXP(amount){
+  state.xp += amount;
+  document.getElementById('xpDisplay').textContent = state.xp;
+}
+
+/* ================= NAV / PROGRESS ================= */
+function renderProgress(){
+  const track = document.getElementById('progressTrack');
+  track.innerHTML = '';
+  for(let i=0;i<SCREEN_COUNT;i++){
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg';
+    if(i < state.screen) seg.classList.add('done');
+    else if(i === state.screen) seg.classList.add('active');
+    if(i > state.maxUnlocked) seg.classList.add('locked');
+    seg.onclick = () => { if(i <= state.maxUnlocked) goTo(i); };
+    track.appendChild(seg);
+  }
+}
+
+function goTo(idx){
+  document.getElementById('screen-'+state.screen).classList.remove('active');
+  state.screen = idx;
+  if(idx > state.maxUnlocked) state.maxUnlocked = idx;
+  document.getElementById('screen-'+idx).classList.add('active');
+  renderProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(idx === 7) renderBadgeScreen();
+}
+
+/* ================= TIMELINE ================= */
+const timelineData = [
+  {name:'पारंपरिक प्रोग्रामिंग', text:'कंप्यूटर प्रोग्रामर द्वारा लिखे गए एकदम सटीक निर्देशों का पालन करते हैं। जब तक कोई इंसान कोड नहीं बदलता, कुछ नहीं बदलता।'},
+  {name:'नियम-आधारित एआई', text:'एआई इंसानों द्वारा बनाए गए IF&ndash;THEN नियमों का पालन करता है। तेज़ और अनुमानित, लेकिन केवल उन्हीं मामलों को संभालता है जिनके बारे में पहले से सोचा गया हो।'},
+  {name:'लर्निंग एआई', text:'एआई तय नियमों की बजाय उदाहरणों और डेटा से पैटर्न सीखता है, जिससे वह ऐसी स्थितियाँ भी संभाल सकता है जिन्हें किसी ने कभी सीधे प्रोग्राम नहीं किया।'},
+  {name:'आधुनिक एआई एजेंट', text:'एआई अपने परिवेश का निरीक्षण करता है, तय करता है कि क्या करना है, कार्य करता है, और सुधार के लिए फीडबैक का उपयोग करता है &mdash; नियम, लर्निंग और स्वायत्तता को जोड़ते हुए।'}
+];
+function renderTimeline(){
+  const wrap = document.getElementById('timeline');
+  wrap.innerHTML = '';
+  timelineData.forEach((stage, i)=>{
+    const el = document.createElement('div');
+    el.className = 'tl-stage';
+    el.innerHTML = `
+      <div class="tl-head">
+        <span class="idx">0${i+1}</span>
+        <span class="name">${stage.name}</span>
+        <span class="chev">&#10148;</span>
+      </div>
+      <div class="tl-body"><div class="tl-body-inner">${stage.text}</div></div>`;
+    el.onclick = () => {
+      el.classList.toggle('open');
+      if(!state.timelineOpened.has(i)){
+        state.timelineOpened.add(i);
+        el.classList.add('seen');
+        document.getElementById('tlHint').textContent = state.timelineOpened.size + ' / 4 चरण देखे गए';
+        if(state.timelineOpened.size === 4){
+          document.getElementById('tlContinue').disabled = false;
+        }
+      }
+    };
+    wrap.appendChild(el);
+  });
+}
+
+/* ================= DIALOG CARDS ================= */
+const cardsData = [
+  {front:'एटीएम पिन सत्यापन', answer:'rule', explain:'नियम-आधारित एआई &mdash; तय सुरक्षा नियमों का पालन करता है।'},
+  {front:'नेटफ्लिक्स मूवी सिफारिश', answer:'learning', explain:'लर्निंग एआई &mdash; आपकी देखने की पसंद से सीखता है।'},
+  {front:'ट्रैफ़िक सिग्नल टाइमर', answer:'rule', explain:'नियम-आधारित एआई &mdash; पहले से तय की गई समय-सीमा।'},
+  {front:'स्पैम ईमेल पहचान', answer:'learning', explain:'लर्निंग एआई &mdash; डेटा से लगातार सुधरता है।'},
+  {front:'कैलकुलेटर', answer:'rule', explain:'नियम-आधारित एआई &mdash; प्रोग्राम की गई गणनाएं करता है।'},
+  {front:'चैटजीपीटी', answer:'learning', explain:'लर्निंग एआई &mdash; सीखे गए पैटर्न से जवाब बनाता है।'}
+];
+function renderCards(){
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  cardsData.forEach((card, i)=>{
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      <div class="scenario">${card.front}</div>
+      <div class="choices" id="choices-${i}">
+        <button onclick="answerCard(${i},'rule')">नियम-आधारित एआई</button>
+        <button onclick="answerCard(${i},'learning')">लर्निंग एआई</button>
+      </div>
+      <div class="reveal" id="reveal-${i}"></div>`;
+    grid.appendChild(el);
+  });
+}
+function answerCard(i, choice){
+  if(state.cardsViewed.has(i)) return;
+  state.cardsViewed.add(i);
+  const card = cardsData[i];
+  const reveal = document.getElementById('reveal-'+i);
+  const correct = choice === card.answer;
+  reveal.className = 'reveal show ' + (correct ? 'correct' : 'incorrect');
+  reveal.innerHTML = (correct ? '&#10003; सही। ' : '&#10007; ऐसा नहीं है। ') + card.explain;
+  document.getElementById('choices-'+i).querySelectorAll('button').forEach(b=>b.disabled=true);
+  document.getElementById(`choices-${i}`).parentElement.classList.add('viewed');
+  document.getElementById('cardHint').textContent = state.cardsViewed.size + ' / 6 कार्ड देखे गए';
+  if(state.cardsViewed.size === 6){
+    document.getElementById('cardContinue').disabled = false;
+  }
+}
+
+/* ================= KNOWLEDGE CHECK ================= */
+const quizData = [
+  {q:'कौन सा एआई अनुभव से सीखता है?', opts:['नियम-आधारित एआई','लर्निंग एआई','दोनों समान रूप से','कोई नहीं'], correct:1},
+  {q:'क्या नियम-आधारित एआई अपने आप सुधर सकता है?', opts:['सही','गलत'], correct:1},
+  {q:'कौन सा एआई अप्रत्याशित सवालों को बेहतर संभालता है?', opts:['नियम-आधारित एआई','लर्निंग एआई'], correct:1},
+  {q:'कौन सा एआई IF–THEN नियमों का पालन करता है?', opts:['नियम-आधारित एआई','लर्निंग एआई'], correct:0}
+];
+function renderQuiz(){
+  const wrap = document.getElementById('quizWrap');
+  wrap.innerHTML = '';
+  quizData.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.innerHTML = `<div class="q-text">${qi+1}. ${item.q}</div>
+      <div class="q-options" id="qopts-${qi}"></div>`;
+    wrap.appendChild(block);
+    const optsWrap = block.querySelector(`#qopts-${qi}`);
+    item.opts.forEach((opt, oi)=>{
+      const o = document.createElement('div');
+      o.className = 'q-opt';
+      o.textContent = opt;
+      o.onclick = () => selectQuizOption(qi, oi);
+      optsWrap.appendChild(o);
+    });
+  });
+}
+function selectQuizOption(qi, oi){
+  if(state.quizSubmitted) return;
+  state.quizAnswers[qi] = oi;
+  const optsWrap = document.getElementById('qopts-'+qi);
+  [...optsWrap.children].forEach((el,idx)=>{
+    el.classList.toggle('selected', idx===oi);
+  });
+  if(Object.keys(state.quizAnswers).length === quizData.length){
+    submitQuiz();
+  }
+}
+function submitQuiz(){
+  state.quizSubmitted = true;
+  let correctCount = 0;
+  quizData.forEach((item, qi)=>{
+    const optsWrap = document.getElementById('qopts-'+qi);
+    [...optsWrap.children].forEach((el, oi)=>{
+      el.classList.add('disabled');
+      if(oi === item.correct) el.classList.add('correct');
+      else if(oi === state.quizAnswers[qi]) el.classList.add('incorrect');
+    });
+    if(state.quizAnswers[qi] === item.correct) correctCount++;
+  });
+  const pct = Math.round((correctCount/quizData.length)*100);
+  const wrap = document.getElementById('quizWrap');
+  const banner = document.createElement('div');
+  const passed = pct >= 80;
+  banner.className = 'score-banner ' + (passed ? 'pass' : 'fail');
+  banner.textContent = `स्कोर: ${correctCount}/${quizData.length} (${pct}%) ${passed ? '— पास!' : '— फिर से कोशिश करें, 80% चाहिए।'}`;
+  wrap.appendChild(banner);
+  if(passed){
+    document.getElementById('quizContinue').disabled = false;
+    if(correctCount === quizData.length && !state.bonusKnowledge){
+      state.bonusKnowledge = true;
+      addXP(20);
+    }
+  } else {
+    document.getElementById('quizRetry').style.display = 'inline-block';
+  }
+}
+function resetQuiz(){
+  state.quizAnswers = {};
+  state.quizSubmitted = false;
+  document.getElementById('quizRetry').style.display = 'none';
+  document.getElementById('quizContinue').disabled = true;
+  renderQuiz();
+}
+
+/* ================= BRANCHING SCENARIO ================= */
+const OPT_LABELS = {Rule:'नियम-आधारित एआई', Learning:'लर्निंग एआई', Hybrid:'हाइब्रिड (नियम + लर्निंग)'};
+const clientsData = [
+  {role:'क्लाइंट 01', need:'स्कूल एफएक्यू बॉट', options:['Rule','Learning'], correct:'Rule',
+    feedback:{Rule:'बहुत बढ़िया! नियम-आधारित एआई सही है क्योंकि जवाब तय और अनुमानित हैं।',
+      Learning:'लर्निंग एआई भी काम कर सकता है, लेकिन इससे बिना ज़्यादा फायदे के जटिलता बढ़ जाएगी।'}, bench:0},
+  {role:'क्लाइंट 02', need:'मूवी सिफारिश ऐप', options:['Rule','Learning'], correct:'Learning',
+    feedback:{Learning:'बहुत बढ़िया! पसंद हर व्यक्ति के लिए अलग होती है, इसलिए व्यवहार से सीखना तय नियमों से बेहतर है।',
+      Rule:'नियम-आधारित एआई हर व्यक्ति की बदलती पसंद को नहीं पकड़ सकता &mdash; इसके लिए डेटा से सीखना ज़रूरी है।'}, bench:1},
+  {role:'क्लाइंट 03', need:'बैंक पिन सत्यापन', options:['Rule','Learning'], correct:'Rule',
+    feedback:{Rule:'बहुत बढ़िया! सुरक्षा जांच के लिए सटीक, अनुमानित लॉजिक चाहिए &mdash; अंदाज़े की कोई गुंजाइश नहीं।',
+      Learning:'लर्निंग एआई वहां अनिश्चितता ला देता है जहां एक तय, जांचने योग्य नियम की ज़रूरत है।'}, bench:2},
+  {role:'क्लाइंट 04', need:'पर्सनल स्टडी असिस्टेंट', options:['Rule','Learning'], correct:'Learning',
+    feedback:{Learning:'बहुत बढ़िया! इसे हर छात्र की गति और कमियों के हिसाब से समय के साथ ढलना होता है।',
+      Rule:'तय नियम हर छात्र की अलग ज़रूरतों के हिसाब से नहीं ढल सकते &mdash; यहां लर्निंग एआई चाहिए।'}, bench:3},
+  {role:'क्लाइंट 05', need:'एयरपोर्ट कस्टमर सपोर्ट', options:['Rule','Learning','Hybrid'], correct:'Hybrid',
+    feedback:{Hybrid:'बहुत बढ़िया! गेट नंबर जैसी तय जानकारी के लिए नियम, और खुले सवालों के लिए लर्निंग &mdash; दोनों चाहिए।',
+      Rule:'सिर्फ नियम यात्रियों के तरह-तरह के सवालों को नहीं संभाल सकते।',
+      Learning:'गेट नंबर जैसी साधारण तय जानकारी के लिए सिर्फ लर्निंग ज़्यादा है &mdash; दोनों को मिलाएं।'}, bench:4}
+];
+function renderClients(){
+  const wrap = document.getElementById('clientsWrap');
+  wrap.innerHTML = '';
+  clientsData.forEach((c, i)=>{
+    const el = document.createElement('div');
+    el.className = 'client-card';
+    el.innerHTML = `
+      <div class="role">${c.role}</div>
+      <div class="need">${c.need}</div>
+      <div class="client-choices" id="cchoices-${i}">
+        ${c.options.map(opt=>`<button onclick="answerClient(${i},'${opt}')">${OPT_LABELS[opt]}</button>`).join('')}
+      </div>
+      <div class="client-feedback" id="cfeedback-${i}"></div>`;
+    wrap.appendChild(el);
+  });
+}
+function answerClient(i, choice){
+  if(state.clientAnswers[i]) return;
+  state.clientAnswers[i] = choice;
+  const c = clientsData[i];
+  const correct = choice === c.correct;
+  const fb = document.getElementById('cfeedback-'+i);
+  fb.className = 'client-feedback show ' + (correct ? 'correct' : 'incorrect');
+  fb.textContent = c.feedback[choice] || (correct ? 'सही!' : 'यह सबसे उपयुक्त विकल्प नहीं है।');
+  document.getElementById('cchoices-'+i).querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(correct) document.getElementById('bench-'+c.bench)?.classList.add('built');
+  document.getElementById('clientHint').textContent = Object.keys(state.clientAnswers).length + ' / 5 निर्णय लिए गए';
+  if(Object.keys(state.clientAnswers).length === 5){
+    finishClients();
+  }
+}
+function finishClients(){
+  document.getElementById('clientContinue').disabled = false;
+  let correctCount = 0;
+  clientsData.forEach((c,i)=>{ if(state.clientAnswers[i]===c.correct) correctCount++; });
+  const pct = Math.round((correctCount/5)*100);
+  const sc = document.getElementById('scorecard');
+  sc.style.display = 'grid';
+  sc.innerHTML = `
+    <div class="cell"><div class="val">${pct}%</div><div class="lbl">डिज़ाइन सटीकता</div></div>
+    <div class="cell"><div class="val">${pct>=80?'उत्कृष्ट':pct>=60?'अच्छा':'ठीक-ठाक'}</div><div class="lbl">तर्कशक्ति</div></div>
+    <div class="cell"><div class="val">${'★'.repeat(Math.max(1,Math.round(pct/20)))}</div><div class="lbl">क्लाइंट संतुष्टि</div></div>`;
+  if(correctCount === 5 && !state.bonusDesign){
+    state.bonusDesign = true;
+    addXP(20);
+  }
+}
+
+/* ================= AGENT BUILDER ================= */
+const AGENT_LABELS = {Observe:'निरीक्षण करें', Decide:'तय करें', Act:'कार्य करें'};
+const agentOrderCorrect = ['Observe','Decide','Act'];
+function renderAgentStep1(){
+  const chipsWrap = document.getElementById('agentChips');
+  const slotsWrap = document.getElementById('agentSlots');
+  chipsWrap.innerHTML = '';
+  slotsWrap.innerHTML = '';
+  const shuffled = ['Decide','Observe','Act'];
+  shuffled.forEach(value=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = AGENT_LABELS[value];
+    chip.dataset.value = value;
+    chip.onclick = () => pickChip(chip);
+    chipsWrap.appendChild(chip);
+  });
+  for(let i=0;i<3;i++){
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.textContent = 'स्लॉट ' + (i+1);
+    slot.dataset.index = i;
+    slot.onclick = () => placeInSlot(slot);
+    slotsWrap.appendChild(slot);
+  }
+}
+function pickChip(chip){
+  if(chip.classList.contains('picked')) return;
+  document.querySelectorAll('.chip').forEach(c=>c.style.outline='none');
+  state.agentPicked = chip;
+  chip.style.outline = '2px solid var(--amber)';
+}
+function placeInSlot(slot){
+  if(!state.agentPicked || slot.classList.contains('filled')) return;
+  slot.textContent = state.agentPicked.textContent;
+  slot.classList.add('filled');
+  slot.dataset.value = state.agentPicked.dataset.value;
+  state.agentPicked.classList.add('picked');
+  state.agentPicked.style.outline = 'none';
+  state.agentPicked = null;
+  checkAgentOrder();
+}
+function checkAgentOrder(){
+  const slots = [...document.querySelectorAll('.slot')];
+  if(slots.every(s=>s.classList.contains('filled'))){
+    const order = slots.map(s=>s.dataset.value);
+    const msg = document.getElementById('agentOrderMsg');
+    if(JSON.stringify(order) === JSON.stringify(agentOrderCorrect)){
+      msg.textContent = '✓ सही — निरीक्षण करें → तय करें → कार्य करें।';
+      msg.style.color = 'var(--green)';
+      document.getElementById('step2Panel').style.display = 'block';
+    } else {
+      msg.textContent = '✗ यह सही क्रम नहीं है। दोबारा कोशिश करें।';
+      msg.style.color = 'var(--red)';
+      setTimeout(()=>{
+        document.querySelectorAll('.chip').forEach(c=>c.classList.remove('picked'));
+        renderAgentStep1();
+      }, 1300);
+    }
+  }
+}
+function sayTo(userText, botText){
+  state.step2Said.add(userText);
+  const win = document.getElementById('chatWindow1');
+  win.innerHTML += `<div class="msg user">${userText}</div><div class="msg bot">${botText}</div>`;
+  win.scrollTop = win.scrollHeight;
+  if(state.step2Said.size >= 2){
+    document.getElementById('toStep3Btn').disabled = false;
+  }
+}
+function showStep3(){
+  document.getElementById('step3Panel').style.display = 'block';
+}
+function sayUnexpected(){
+  const win = document.getElementById('chatWindow1');
+  win.innerHTML += `<div class="msg user">मुझे चिंता है क्योंकि मैं अपनी परीक्षा में फेल हो गया।</div><div class="msg bot confused">मुझे समझ नहीं आया।</div>`;
+  win.scrollTop = win.scrollHeight;
+  const quiz = document.getElementById('step3Quiz');
+  quiz.style.display = 'block';
+  const optsWrap = document.getElementById('step3Options');
+  if(optsWrap.children.length) return;
+  const options = [
+    {text:'कोई नियम नहीं था', correct:true},
+    {text:'इंटरनेट बंद हो गया', correct:false},
+    {text:'एआई भूल गया', correct:false}
+  ];
+  options.forEach(opt=>{
+    const o = document.createElement('div');
+    o.className = 'q-opt';
+    o.textContent = opt.text;
+    o.onclick = () => {
+      [...optsWrap.children].forEach(c=>c.classList.add('disabled'));
+      if(opt.correct){
+        o.classList.add('correct');
+        document.getElementById('step4Panel').style.display = 'block';
+      } else {
+        o.classList.add('incorrect');
+        [...optsWrap.children].find(c=>c.textContent==='कोई नियम नहीं था').classList.add('correct');
+        document.getElementById('step4Panel').style.display = 'block';
+      }
+    };
+    optsWrap.appendChild(o);
+  });
+}
+function upgradeAgent(){
+  document.getElementById('upgradeBtn').disabled = true;
+  const win2 = document.getElementById('chatWindow2');
+  win2.style.display = 'flex';
+  win2.innerHTML = `<div class="msg user">मुझे चिंता है क्योंकि मैं अपनी परीक्षा में फेल हो गया।</div>
+    <div class="msg bot smart">यह सुनकर दुख हुआ। क्या आप कुछ अध्ययन सुझाव चाहेंगे?</div>`;
+  document.getElementById('agentReflectWrap').style.display = 'block';
+  document.getElementById('agentContinue').disabled = false;
+  document.getElementById('bench-3')?.classList.add('built');
+}
+
+/* ================= ACCORDION ================= */
+const accordionData = [
+  {name:'नियम-आधारित एआई', html:`<ul>
+      <li><b>फायदे:</b> अनुमानित, पारदर्शी, तेज़, जांचने में आसान।</li>
+      <li><b>सीमाएं:</b> जिन मामलों की कल्पना नहीं की गई उन्हें नहीं संभाल सकता; बदलाव के लिए मैन्युअल अपडेट चाहिए।</li>
+      <li><b>उदाहरण:</b> कैलकुलेटर, ट्रैफ़िक लाइट, एटीएम पिन जांच।</li></ul>`},
+  {name:'लर्निंग एआई', html:`<ul>
+      <li><b>फायदे:</b> नए डेटा के हिसाब से ढलता है, अप्रत्याशित इनपुट संभालता है, समय के साथ सुधरता है।</li>
+      <li><b>सीमाएं:</b> बहुत सारे डेटा की ज़रूरत, अक्सर "ब्लैक बॉक्स" जैसा, दुर्लभ मामलों में गलती कर सकता है।</li>
+      <li><b>उदाहरण:</b> सिफारिश इंजन, स्पैम फ़िल्टर, चैटजीपीटी।</li></ul>`},
+  {name:'एआई एजेंट', html:`<p>परिवेश का <b>निरीक्षण करें</b> &rarr; क्या करना है <b>तय करें</b> &rarr; उस निर्णय पर <b>कार्य करें</b> &rarr; अगली बार सुधरने के लिए परिणाम का उपयोग करें। आधुनिक एजेंट अक्सर तय हिस्सों के लिए नियम और अप्रत्याशित हिस्सों के लिए लर्निंग को मिलाते हैं।</p>`},
+  {name:'क्या एआई इंसानों की जगह ले सकता है?', html:`<p>पूरी तरह नहीं। एआई गति, स्तर और पैटर्न पहचानने में बेहतरीन है, लेकिन नैतिकता, सहानुभूति और ऐसी स्थितियों के लिए जिनका कोई पुराना उदाहरण न हो, इंसानी समझ अब भी ज़रूरी है। सबसे अच्छे सिस्टम एआई की गति को इंसानी निगरानी के साथ जोड़ते हैं।</p>`}
+];
+function renderAccordion(){
+  const wrap = document.getElementById('accordionWrap');
+  wrap.innerHTML = '';
+  accordionData.forEach((sec, i)=>{
+    const el = document.createElement('div');
+    el.className = 'acc-item';
+    el.innerHTML = `
+      <div class="acc-head">
+        <span class="name">${sec.name}</span>
+        <span class="chev">+</span>
+      </div>
+      <div class="acc-body"><div class="acc-body-inner">${sec.html}</div></div>`;
+    el.querySelector('.acc-head').onclick = () => el.classList.toggle('open');
+    wrap.appendChild(el);
+  });
+}
+
+/* ================= CLASSIFICATION CHALLENGE ================= */
+const CLASS_LABELS = {Rule:'नियम', Learning:'लर्निंग', Hybrid:'हाइब्रिड'};
+const classifyData = [
+  {name:'कैलकुलेटर', correct:'Rule'},
+  {name:'नेटफ्लिक्स', correct:'Hybrid'},
+  {name:'गूगल मैप्स', correct:'Hybrid'},
+  {name:'एटीएम मेनू', correct:'Rule'},
+  {name:'चैटजीपीटी', correct:'Learning'},
+  {name:'मौसम पूर्वानुमान', correct:'Hybrid'},
+  {name:'कस्टमर एफएक्यू बॉट', correct:'Rule'},
+  {name:'स्पैम फ़िल्टर', correct:'Learning'}
+];
+function renderClassify(){
+  const table = document.getElementById('classifyTable');
+  table.innerHTML = `<tr><th>सिस्टम</th><th colspan="3">वर्गीकृत करें</th></tr>` +
+    classifyData.map((item,i)=>`
+      <tr>
+        <td class="system-name">${item.name}</td>
+        <td colspan="3" id="crow-${i}">
+          <button class="cbtn" data-value="Rule" onclick="classifyItem(${i},'Rule')">${CLASS_LABELS.Rule}</button>
+          <button class="cbtn" data-value="Learning" onclick="classifyItem(${i},'Learning')">${CLASS_LABELS.Learning}</button>
+          <button class="cbtn" data-value="Hybrid" onclick="classifyItem(${i},'Hybrid')">${CLASS_LABELS.Hybrid}</button>
+        </td>
+      </tr>`).join('');
+}
+function classifyItem(i, choice){
+  if(state.classify[i]) return;
+  state.classify[i] = choice;
+  const row = document.getElementById('crow-'+i);
+  const item = classifyData[i];
+  [...row.querySelectorAll('button')].forEach(b=>{
+    b.disabled = true;
+    const val = b.dataset.value;
+    if(val === choice) b.classList.add('chosen');
+    if(val === item.correct) b.classList.add('right');
+    else if(val === choice) b.classList.add('wrong');
+  });
+  const count = Object.keys(state.classify).length;
+  document.getElementById('classifyHint').textContent = count + ' / 8 वर्गीकृत';
+  if(count === 8){
+    document.getElementById('classifyHint').textContent += ' — बहुत बढ़िया! कई आधुनिक सिस्टम हाइब्रिड होते हैं।';
+    checkReflectDone();
+  }
+}
+function checkReflectDone(){
+  if(Object.keys(state.classify).length === 8){
+    document.getElementById('reflectContinue').disabled = false;
+  }
+}
+
+/* ================= BADGE SCREEN ================= */
+function renderBadgeScreen(){
+  if(!state.completionAwarded){
+    state.completionAwarded = true;
+    addXP(70);
+  }
+  const wrap = document.getElementById('xpBreakdown');
+  wrap.innerHTML = `
+    <div class="xp-line"><span>मिशन पूर्णता</span><span>+70 XP</span></div>
+    <div class="xp-line"><span>परफेक्ट नॉलेज चेक</span><span>${state.bonusKnowledge ? '+20 XP' : '—'}</span></div>
+    <div class="xp-line"><span>परफेक्ट एआई डिज़ाइन चैलेंज</span><span>${state.bonusDesign ? '+20 XP' : '—'}</span></div>
+    <div class="xp-line total"><span>कुल</span><span>${state.xp} XP</span></div>`;
+}
+
+/* ================= INIT ================= */
+function initBenchIds(){
+  const bench = document.getElementById('benchIntro');
+  [...bench.children].forEach((el,i)=>{ el.id = 'bench-'+i; });
+}
+renderProgress();
+initBenchIds();
+renderTimeline();
+renderCards();
+renderQuiz();
+renderClients();
+renderAgentStep1();
+renderAccordion();
+renderClassify();
+document.getElementById('screen-0').classList.add('active');
+</script>
+</body>
+</html>
